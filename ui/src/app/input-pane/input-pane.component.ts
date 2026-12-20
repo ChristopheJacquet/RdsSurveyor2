@@ -23,6 +23,7 @@ import { Si470x } from "../../../../core/drivers/si470x";
 import { RtlSdr } from "../../../../core/drivers/rtlsdr";
 import { FileSource } from "../../../../core/drivers/file";
 import { NetworkSource } from "../../../../core/drivers/network";
+import { XdrSerialSource } from "../../../../core/drivers/xdr";
 import { BitStreamSynchronizer } from "../../../../core/signals/bitstream";
 import { Demodulator, FREQ_STREAMS, MpxAudioPlayer, SpectrumAnalyzer } from "../../../../core/signals/mpx";
 import { GroupEvent, ReceiverEvent, ReceiverEventKind, StationChangeDetector } from "../../../../core/protocol/station_change";
@@ -59,7 +60,7 @@ export class InputPaneComponent implements RdsPipeline  {
   rtlSdrSource = new RtlSdr(this);
   // The network source is only offered in development builds.
   sources: RdsSource[] = [
-    this.fileSource, new Si470x(this), this.rtlSdrSource, this.audioSource,
+    this.fileSource, new Si470x(this), this.rtlSdrSource, new XdrSerialSource(this), this.audioSource,
     ...(isDevMode() ? [this.networkSource] : []),
   ];
   selectedSource: RdsSource = this.sources[0];

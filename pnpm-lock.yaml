@@ -22,6 +22,9 @@ importers:
       '@types/w3c-web-hid':
         specifier: ^1.0.6
         version: 1.0.7
+      '@types/w3c-web-serial':
+        specifier: ^1.0.9
+        version: 1.0.9
       typescript:
         specifier: 4.9.5
         version: 4.9.5
@@ -74,6 +77,9 @@ importers:
       '@types/w3c-web-hid':
         specifier: ^1.0.6
         version: 1.0.7
+      '@types/w3c-web-serial':
+        specifier: ^1.0.9
+        version: 1.0.9
       '@types/wicg-file-system-access':
         specifier: ^2023.10.5
         version: 2023.10.7
@@ -1603,6 +1609,9 @@ packages:
 
   '@types/w3c-web-hid@1.0.7':
     resolution: {integrity: sha512-/y97wBH7fYB5vKoDIn11O1ZDMNFLCAVqZ9af0OWDN7VSO2ClErEN2HlGbBuPgHBTUmZOVx1og2ZHX1U2gEJM4Q==}
+
+  '@types/w3c-web-serial@1.0.9':
+    resolution: {integrity: sha512-IVPnnhE1IC3Za0j+ykQDMvRwe3m92hcDIAJjUA4aZW+7f+osL48SDS+02Xsqj5dHluXOCsEA9HS10isX4O59EA==}
 
   '@types/w3c-web-usb@1.0.14':
     resolution: {integrity: sha512-Qu3Nn6JFuF4+sHKYl+IcX9vYiI40ogleXzFFSxoE1W94rG98o/kXs8uJ0QSfFzuwBCZWlGfUGpPkgwuuX4PchA==}
@@ -5063,6 +5072,8 @@ snapshots:
   '@types/semver@7.8.0': {}
 
   '@types/w3c-web-hid@1.0.7': {}
+
+  '@types/w3c-web-serial@1.0.9': {}
 
   '@types/w3c-web-usb@1.0.14': {}
 

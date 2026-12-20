@@ -23,6 +23,7 @@
     "@jtarrio/signals": "^0.10.1",
     "@jtarrio/webrtlsdr": "^3.0.6",
     "@types/w3c-web-hid": "^1.0.6",
+    "@types/w3c-web-serial": "^1.0.9",
     "@types/wicg-file-system-access": "^2023.10.5",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

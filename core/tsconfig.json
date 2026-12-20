@@ -5,7 +5,12 @@
           "es2020",
           "dom"
       ],
-      "target": "es2020"
+      "target": "es2020",
+      "types": [
+          "jasmine",
+          "w3c-web-hid",
+          "w3c-web-serial"
+      ]
   },
   "extends": "gts/tsconfig-google.json"
 }
