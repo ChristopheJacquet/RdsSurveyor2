@@ -26,14 +26,15 @@ const MAX_SIGNAL_DBF = 90;
 //    1-0, 3-2 and 5-4 are the error levels of blocks B, C and D respectively.
 //    A "P" line, if any, precedes the "R" line of the same group;
 //  - "S<mode><level dBf>,...": signal status, sent periodically;
-//  - "T<kHz>": the tuned frequency.
+//  - "T<kHz>": the tuned frequency;
+//  - "C1"/"C2" then "C0": echo of a seek command, then end of the seek.
 export class XdrSerialSource implements RdsSource {
   public name = "XDR-GTK tuner (USB serial)";
   public description: string | undefined = undefined;
   public readonly capabilities: RdsSourceCapabilities = {
     reportsFrequency: true,
     supportsTune: true,
-    supportsSeek: false,
+    supportsSeek: true,
     // The tuner decodes RDS onboard and hands us already-assembled groups.
     decoderLevel: DecoderLevel.GROUPSTREAM,
     realtime: true,
@@ -59,11 +60,17 @@ export class XdrSerialSource implements RdsSource {
   // once the group's "R" line has been processed).
   private lastPi = 0;
   private currentPiBlock?: Block;
+  // Whether a seek is in progress, and whether a "T" line was received since
+  // it started.
+  private seeking = false;
+  private frequencyReportedDuringSeek = false;
 
   constructor(private pipeline: RdsPipeline) {}
 
+  // "C2" seeks up, "C1" seeks down. The tuner seeks synchronously, then
+  // answers "C0".
   async seek(direction: SeekDirection): Promise<void> {
-    console.log("xdr: seek not supported.");
+    await this.write(direction == SeekDirection.UP ? "C2" : "C1");
   }
 
   async tune(frequencyKhz: number): Promise<void> {
@@ -103,6 +110,7 @@ export class XdrSerialSource implements RdsSource {
     this.lastGroupTime = 0;
     this.lastPi = 0;
     this.currentPiBlock = undefined;
+    this.seeking = false;
     this.readLoopDone = this.readLoop(port);
 
     if (!await this.handshake()) {
@@ -201,10 +209,27 @@ export class XdrSerialSource implements RdsSource {
         }
         break;
 
+      case "C":
+        if (payload == "1" || payload == "2") {
+          this.seeking = true;
+          this.frequencyReportedDuringSeek = false;
+        } else if (payload == "0" && this.seeking) {
+          this.seeking = false;
+          if (!this.frequencyReportedDuringSeek) {
+            // Some firmwares (e.g. TEF6686_ESP32) don't report the frequency
+            // found by the seek: the previous one is stale, so report it as
+            // unknown rather than show a wrong value.
+            this.frequencyKhz = 0;
+            this.reportStatus();
+          }
+        }
+        break;
+
       case "T": {
         const khz = parseInt(payload, 10);
         if (!isNaN(khz)) {
           this.frequencyKhz = khz;
+          this.frequencyReportedDuringSeek = true;
           this.reportStatus();
         }
         break;
